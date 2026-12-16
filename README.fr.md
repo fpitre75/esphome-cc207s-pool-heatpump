@@ -2,6 +2,8 @@
 
 *English: [README.md](README.md)*
 
+Compile et fonctionne avec ESPHome 2026.12.0 (ESP-IDF 6.1.1) : télémétrie et envoi de commandes vérifiés sur l'unité TTi de l'auteur (décembre 2026).
+
 Contrôle local d'une **thermopompe de piscine équipée du contrôleur CC207S-V2.0**
 (Guangdong Chico Electronic) avec [ESPHome](https://esphome.io) et Home
 Assistant, sans nuage. L'ESP32 écoute le bus entre la carte et le clavier,
