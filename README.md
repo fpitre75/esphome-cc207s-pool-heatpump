@@ -115,6 +115,8 @@ other mains-powered equipment caused trouble in the field
 
 ## Known limitations
 
+* Builds and runs on ESPHome 2026.12.0 (ESP-IDF 6.1.1): telemetry and command injection verified on the author's TTi unit (December 2026).
+
 * One unit tested. Other CC207S V2.x boards are unverified.
 * **Other brands (unverified).** The same Guangdong Chico controller and keypad
   seem to be fitted to many rebadged heat pumps (Turcotte, Hayward-type,
