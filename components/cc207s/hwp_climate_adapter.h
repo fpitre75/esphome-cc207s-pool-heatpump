@@ -47,7 +47,7 @@ using std::nullopt;
 
 class Component {
   public:
-    void status_momentary_warning(const char*, uint32_t) {}
+    void status_momentary_warning(uint32_t = 5000) {}
 };
 
 namespace text_sensor {

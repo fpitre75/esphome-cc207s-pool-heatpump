@@ -139,7 +139,6 @@ class HWPWebDashboard {
 #ifndef HWP_NATIVE_TEST
 #ifdef USE_WEBSERVER
     web_server::WebServer* web_server_{nullptr};
-    web_server_idf::AsyncEventSource* events_{nullptr};
     bool handlers_registered_{false};
 #endif
 #endif

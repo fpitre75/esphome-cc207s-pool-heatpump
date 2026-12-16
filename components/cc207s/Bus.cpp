@@ -39,9 +39,12 @@
 #include "hwp_web_dashboard.h"
 #ifndef HWP_NATIVE_TEST
 #include "esphome/core/hal.h"
+#include <cinttypes>
 #endif
 
 #ifdef USE_ESP32
+#include <esp_idf_version.h>
+#include <driver/gpio.h>
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
 
@@ -131,13 +134,23 @@ bool Bus::setup_rmt() {
         tx_config.mem_block_symbols = 128;
         tx_config.trans_queue_depth = 1;
         tx_config.intr_priority = 0;
+#if ESP_IDF_VERSION < ESP_IDF_VERSION_VAL(6, 0, 0)
         tx_config.flags.io_od_mode = 1;
+#endif
         tx_config.flags.init_level = 1;
         esp_err_t err = rmt_new_tx_channel(&tx_config, &this->rmt_tx_channel_);
         if (err != ESP_OK) {
             ESP_LOGE(TAG_BUS, "Failed to create RMT TX channel: %d", err);
             return false;
         }
+#if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(6, 0, 0)
+        // ESP-IDF 6.x removed rmt_tx_channel_config_t::flags.io_od_mode:
+        // open-drain is now enabled on the GPIO itself (same approach as
+        // ESPHome's own remote_transmitter). Keep the input stage enabled so
+        // the RX channel on the same pin still sees the bus.
+        gpio_od_enable(gpio_num);
+        gpio_input_enable(gpio_num);
+#endif
 
         rmt_copy_encoder_config_t copy_config = {};
         err = rmt_new_copy_encoder(&copy_config, &this->rmt_copy_encoder_);
@@ -529,7 +542,7 @@ void Bus::RxTask(void* arg) {
         if (instance->rx_overflow_count_ > 0) {
             uint32_t overflows = instance->rx_overflow_count_;
             instance->rx_overflow_count_ = 0;
-            ESP_LOGW(TAG_BUS, "Dropped %u RMT RX batch(es); RX ring buffer full", overflows);
+            ESP_LOGW(TAG_BUS, "Dropped %" PRIu32 " RMT RX batch(es); RX ring buffer full", overflows);
         }
 
         auto* items = reinterpret_cast<rmt_symbol_word_t*>(xRingbufferReceive(

@@ -190,29 +190,9 @@ void HWPWebDashboard::setup(web_server::WebServer* web_server) {
 }
 
 void HWPWebDashboard::loop() {
-    if (this->events_ != nullptr) {
-        this->events_->loop();
-    }
-    bool should_send = false;
-    {
-        std::lock_guard<std::mutex> lock(this->data_mutex_);
-        should_send = this->dirty_ && millis() - this->last_event_ms_ >= 250;
-    }
-    if (this->events_ != nullptr && should_send) {
-        auto payload = this->event_json();
-        // ESP-IDF build fix: web_server_idf's AsyncEventSource declares
-        //   try_send_nodefer(const char *message, size_t message_len,
-        //                    const char *event = nullptr, ...)
-        // The two-argument Arduino-style call passed "state" where the length
-        // was expected, which fails to compile under esp-idf (invalid
-        // conversion from const char* to size_t).
-        this->events_->try_send_nodefer(payload.c_str(), payload.size(), "state");
-        {
-            std::lock_guard<std::mutex> lock(this->data_mutex_);
-            this->dirty_ = false;
-            this->last_event_ms_ = millis();
-        }
-    }
+    // Live push (server-sent events) was never wired up in this component and
+    // ESPHome 2026.12 moved AsyncEventSource to web_server::, so the dashboard
+    // is served by polling /state.json only. Nothing to service here.
 }
 #endif
 #ifndef USE_WEBSERVER

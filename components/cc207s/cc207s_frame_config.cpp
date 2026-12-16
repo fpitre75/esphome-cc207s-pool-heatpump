@@ -95,7 +95,7 @@ void CC207SFrameConfig::parse(heat_pump_data_t& hp_data) {
 optional<std::shared_ptr<BaseFrame>> CC207SFrameConfig::control(const HWPCall& call) {
     if (this->packet.data_len != frame_data_length) {
         ESP_LOGW(TAG, "CC207S: cannot control yet, waiting for a first 0xD2 config frame");
-        call.component.status_momentary_warning("Waiting for initial config frame", 5000);
+        call.component.status_momentary_warning(5000);
         return nullopt;
     }
 

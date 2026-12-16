@@ -79,7 +79,7 @@ void CC207SClimate::loop() { /* nothing to do -- no dashboard to service */ }
 
 void CC207SClimate::update() {
     if (this->driver_.get_bus_mode() == BUSMODE_ERROR) {
-        this->status_momentary_error("Bus Error", 5000);
+        this->status_momentary_error(5000);
     }
     if (is_heater_offline()) {
         this->status_set_warning("Heater offline");
@@ -225,7 +225,7 @@ void CC207SClimate::control(const HWPCall& hwpcall) {
     auto ctrl_frames = this->driver_.control(hwpcall);
     if (this->passive_mode_) {
         ESP_LOGW(TAG, "Passive mode. Ignoring inbound changes");
-        this->status_momentary_warning("Passive mode. Ignoring changes", 5000);
+        this->status_momentary_warning(5000);
         this->publish_state();
         return;
     }
@@ -238,7 +238,7 @@ void CC207SClimate::control(const HWPCall& hwpcall) {
         }
     }
     if (!success) {
-        this->status_momentary_error("Control queuing error");
+        this->status_momentary_error();
         this->publish_state();
         return;
     }
